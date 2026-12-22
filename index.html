@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스타일보 STARILBO</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --card: #ffffff;
+    --text: #111318;
+    --muted: #666d7a;
+    --line: #e7e9ee;
+    --accent: #e11d48;
+    --accent-soft: #fff1f2;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --radius: 14px;
+    --maxw: 1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --card: #151820;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --line: #272b35;
+      --accent: #fb7185;
+      --accent-soft: #2a141a;
+      --ok: #34d399;
+      --ok-soft: #0e241c;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: var(--maxw); margin: 0 auto;
+    padding: 12px 16px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 8px;
+    cursor: pointer; background: none; border: 0; padding: 0; color: var(--text);
+  }
+  .brand-en {
+    font-family: "Black Han Sans", "Bodoni Moda", Pretendard, sans-serif;
+    font-size: 26px; letter-spacing: -0.02em; line-height: 1;
+  }
+  .brand-en span { color: var(--accent); }
+  .brand-ko { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    min-height: 40px; padding: 0 12px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.dark { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .btn:active { transform: scale(0.97); }
+
+  .nav-wrap {
+    max-width: var(--maxw); margin: 0 auto; padding: 0 16px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+  .nav { display: flex; gap: 6px; min-width: max-content; padding-bottom: 10px; }
+  .nav-btn {
+    min-height: 38px; padding: 0 14px;
+    border-radius: 999px; border: 0;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.active { background: var(--text); color: var(--bg); }
+
+  .ticker { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .ticker-inner {
+    max-width: var(--maxw); margin: 0 auto; padding: 9px 16px;
+    display: flex; align-items: center; gap: 10px; font-size: 13px;
+  }
+  .badge-live {
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; flex-shrink: 0;
+  }
+  .ticker-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--text); font-weight: 600; cursor: pointer;
+  }
+
+  .wrap {
+    max-width: var(--maxw); margin: 0 auto;
+    padding: 16px 16px calc(48px + env(safe-area-inset-bottom));
+  }
+  .search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .input, .select, .textarea {
+    width: 100%; min-width: 0;
+    border-radius: 11px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text);
+    font-size: 14px; padding: 10px 13px;
+  }
+  .input, .select { min-height: 44px; }
+  .textarea { min-height: 180px; resize: vertical; line-height: 1.7; }
+
+  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 860px) {
+    .hero-grid { grid-template-columns: 1.65fr 1fr; align-items: stretch; }
+  }
+  .hero-card {
+    position: relative; border-radius: 18px; overflow: hidden;
+    background: #111318; color: #fff; min-height: 310px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: pointer; border: 1px solid var(--line);
+  }
+  .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .hero-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.88) 100%);
+  }
+  .hero-body { position: relative; z-index: 2; padding: 22px 20px; }
+  .cat-pill {
+    display: inline-block; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 6px;
+    background: var(--accent); color: #fff; margin-bottom: 10px;
+  }
+  .hero-title {
+    margin: 0 0 8px;
+    font-family: "Black Han Sans", Pretendard, sans-serif;
+    font-size: clamp(23px, 4.2vw, 33px); line-height: 1.24; font-weight: 400;
+  }
+  .hero-lead {
+    margin: 0 0 10px; font-size: 14px; color: rgba(255,255,255,.86);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .meta { font-size: 12px; color: rgba(255,255,255,.74); display: flex; gap: 8px; }
+
+  .rank-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 18px 16px;
+  }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; gap: 8px; }
+  .section-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .rank-item {
+    display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+    padding: 11px 4px; border-top: 1px solid var(--line); cursor: pointer;
+  }
+  .rank-item:first-of-type { border-top: 0; }
+  .rank-num {
+    font-family: "Black Han Sans", "Barlow Condensed", sans-serif;
+    font-size: 20px; line-height: 1.1; color: var(--accent); text-align: center;
+  }
+  .rank-num.muted { color: var(--muted); }
+  .rank-title { font-size: 14px; font-weight: 700; line-height: 1.38; margin: 0 0 2px; }
+  .rank-meta { font-size: 12px; color: var(--muted); }
+
+  .block { margin-top: 26px; }
+  .news-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 620px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .news-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column; cursor: pointer;
+  }
+  .thumb {
+    aspect-ratio: 16 / 10; position: relative; overflow: hidden;
+    display: flex; align-items: flex-end; padding: 12px; color: #fff;
+    background-size: cover; background-position: center;
+  }
+  .thumb-tag {
+    position: relative; z-index: 2;
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px;
+    background: rgba(0,0,0,.58);
+  }
+  .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+  .card-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; line-height: 1.38; }
+  .card-desc {
+    margin: 0 0 12px; font-size: 13px; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-foot {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+  .save-chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 8px; min-height: 32px; padding: 0 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .save-chip.saved { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* Admin CMS */
+  .admin-panel { display: grid; gap: 16px; }
+  .panel-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px 16px;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+  .admin-list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 0; border-top: 1px solid var(--line);
+  }
+  .admin-list-item:first-child { border-top: 0; }
+  .admin-item-info { min-width: 0; flex: 1; }
+  .admin-item-title {
+    font-size: 14px; font-weight: 700; margin: 0 0 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .admin-item-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-ok {
+    background: var(--ok-soft); color: var(--ok);
+    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+  }
+  .pill-top {
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    z-index: 120; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .toast.show { display: block; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 80;
+    background: var(--bg); overflow-y: auto; display: none;
+  }
+  .modal.open { display: block; }
+  .modal-top {
+    position: sticky; top: 0; z-index: 2;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .article-wrap {
+    max-width: 720px; margin: 0 auto;
+    padding: 20px 18px calc(56px + env(safe-area-inset-bottom));
+  }
+  .article-title {
+    margin: 10px 0 10px;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: clamp(22px, 5vw, 30px); line-height: 1.3;
+  }
+  .article-sub { margin: 0 0 14px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .article-meta {
+    display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted);
+    padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+  }
+  .article-hero {
+    aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; margin-bottom: 18px;
+    display: flex; align-items: flex-end; padding: 14px; color: #fff; font-size: 12px; font-weight: 700;
+    background-size: cover; background-position: center;
+  }
+  .article-content { font-size: 16px; line-height: 1.85; color: var(--text); }
+  .article-content p { margin: 0 0 16px; }
+  .hint-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted);
+  }
+  footer {
+    border-top: 1px solid var(--line); background: var(--surface);
+    padding: 22px 16px calc(28px + env(safe-area-inset-bottom));
+    font-size: 12px; color: var(--muted);
+  }
+  .footer-inner { max-width: var(--maxw); margin: 0 auto; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" type="button" id="homeBtn" aria-label="스타일보 홈">
+      <span class="brand-en">STAR<span>ILBO</span></span>
+      <span class="brand-ko">스타일보</span>
+    </button>
+    <div class="top-actions">
+      <button class="btn" type="button" id="bmFilterBtn">저장 <span id="bmCount">0</span></button>
+      <button class="btn dark" type="button" id="adminToggleBtn">관리자</button>
+    </div>
+  </div>
+  <div class="nav-wrap" id="catNavWrap">
+    <nav class="nav" id="catNav" aria-label="카테고리">
+      <button class="nav-btn active" data-cat="전체">전체</button>
+      <button class="nav-btn" data-cat="핫이슈">핫이슈</button>
+      <button class="nav-btn" data-cat="방송·OTT">방송·OTT</button>
+      <button class="nav-btn" data-cat="K-POP">K-POP</button>
+      <button class="nav-btn" data-cat="영화">영화</button>
+      <button class="nav-btn" data-cat="포토">포토</button>
+    </nav>
+  </div>
+</header>
+
+<div class="ticker" id="tickerBar">
+  <div class="ticker-inner">
+    <span class="badge-live">LIVE</span>
+    <div class="ticker-text" id="tickerText">[시안] 오른쪽 위 ‘관리자’ 버튼에서 직접 기사를 작성·수정·삭제할 수 있습니다</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="search-bar" id="searchBar">
+    <input class="input" id="searchInput" type="search" placeholder="연예·방송·K-POP·영화 기사 검색...">
+    <button class="btn" type="button" id="clearSearchBtn">초기화</button>
+  </div>
+
+  <section id="mainContent"></section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div><strong style="color:var(--text)">스타일보 STARILBO</strong> · www.starilbo.com</div>
+    <div>발행·편집: 김성준 | 본 화면은 무료 오픈 전 프로토타입이며, 작성·수정한 기사는 이 미니앱에 자동 저장됩니다.</div>
+    <div>© 2026 STARILBO. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="modal" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-top">
+    <button class="btn" type="button" id="closeModalBtn">← 목록</button>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" type="button" id="fontDownBtn">가-</button>
+      <button class="btn" type="button" id="fontUpBtn">가+</button>
+      <button class="btn" type="button" id="modalEditBtn">수정</button>
+      <button class="btn primary" type="button" id="modalSaveBtn">저장</button>
+    </div>
+  </div>
+  <article class="article-wrap">
+    <span class="cat-pill" id="modalCat">핫이슈</span>
+    <h1 class="article-title" id="modalTitle"></h1>
+    <p class="article-sub" id="modalSub"></p>
+    <div class="article-meta" id="modalMeta"></div>
+    <div class="article-hero" id="modalHero"></div>
+    <div class="article-content" id="modalContent"></div>
+  </article>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_ARTICLES = [
+  {
+    id: "a1",
+    cat: "핫이슈",
+    hero: true,
+    status: "published",
+    title: "연말 시상식 시즌 개막…올해 방송·OTT 화제작 TOP 5 관전 포인트",
+    sub: "장르물·예능·글로벌 오리지널까지 치열한 접전 예고",
+    author: "김성준 기자",
+    time: "2026-12-22 19:20",
+    img: "",
+    grad: "linear-gradient(135deg,#881337 0%,#be123c 45%,#1e1b4b 100%)",
+    body: "연말 방송가와 온라인동영상서비스(OTT) 업계가 본격적인 시상식 시즌에 돌입했습니다. 올해는 화제성과 작품성을 동시에 잡은 시리즈들이 대거 포진해 부문별 경쟁이 한층 치열할 전망입니다.\n\n특히 짧은 호흡의 미드폼 드라마와 리얼리티 예능의 약진이 두드러지면서, 시청자 투표와 전문가 심사가 어우러진 새로운 평가 기준에도 관심이 모이고 있습니다.\n\n스타일보는 레드카펫 포토부터 현장 인터뷰, 수상 결과 속보까지 한눈에 볼 수 있는 특집 코너를 통해 실시간 소식을 전할 예정입니다."
+  },
+  {
+    id: "a2",
+    cat: "K-POP",
+    hero: false,
+    status: "published",
+    title: "겨울 스페셜 앨범 쏟아지는 가요계…글로벌 차트 흔들 신곡 라인업",
+    sub: "대형 그룹 컴백과 신예들의 역주행 경쟁이 맞붙는 연말 대전",
+    author: "가요담당",
+    time: "2026-12-22 18:55",
+    img: "",
+    grad: "linear-gradient(135deg,#312e81 0%,#4f46e5 50%,#ec4899 100%)",
+    body: "12월 가요계가 대형 아티스트들의 겨울 스페셜 앨범과 월드투어 소식으로 뜨겁게 달아오르고 있습니다.\n\n해외 주요 음원 플랫폼에서 K-POP 장르의 동시 스트리밍 비중이 꾸준히 높아지면서, 음원 공개 직후 글로벌 팬덤 반응이 흥행의 핵심 지표로 자리 잡았습니다."
+  },
+  {
+    id: "a3",
+    cat: "방송·OTT",
+    hero: false,
+    status: "published",
+    title: "주말 안방극장 새 판 짜기…신규 예능·드라마 첫 방송 성적표 주목",
+    sub: "시청률과 화제성 지수 동반 상승 노리는 겨울 편성 전략",
+    author: "방송팀",
+    time: "2026-12-22 18:10",
+    img: "",
+    grad: "linear-gradient(135deg,#0f172a 0%,#0369a1 55%,#0ea5e9 100%)",
+    body: "주요 방송사들이 연말연시 시청자층을 겨냥해 신규 드라마와 시즌제 예능을 잇달아 편성했습니다.\n\n과거 본방 시청률 중심이었던 경쟁 구도가 OTT 다시보기 순위와 온라인 클립 조회수로 빠르게 다변화되면서 제작진의 기획력 싸움이 더욱 치열해졌습니다."
+  },
+  {
+    id: "a4",
+    cat: "영화",
+    hero: false,
+    status: "published",
+    title: "성탄절 극장가 대격돌…한국 대작·애니메이션·외화 3파전 구도",
+    sub: "가족 관객과 2030 예매율 잡기 경쟁 본격화",
+    author: "영화팀",
+    time: "2026-12-22 17:40",
+    img: "",
+    grad: "linear-gradient(135deg,#1f2937 0%,#7c2d12 52%,#ea580c 100%)",
+    body: "성탄절과 연말 연휴를 앞두고 극장가 예매 전쟁이 막을 올렸습니다.\n\n올해는 웃음과 감동을 내세운 한국 상업영화와 온 가족이 함께 보는 애니메이션, 대형 할리우드 시리즈가 고르게 맞붙으며 관객 선택의 폭이 넓어졌습니다."
+  },
+  {
+    id: "a5",
+    cat: "핫이슈",
+    hero: false,
+    status: "published",
+    title: "패션 브랜드 행사장 총출동…겨울 셀럽 스타일링 트렌드 키워드",
+    sub: "미니멀 롱코트·레더 포인트·버건디 컬러가 대세",
+    author: "스타일팀",
+    time: "2026-12-22 16:50",
+    img: "",
+    grad: "linear-gradient(135deg,#3f1d2e 0%,#9d174d 55%,#f43f5e 100%)",
+    body: "연말 서울 시내에서 열린 글로벌 패션 브랜드 포토월 행사에는 배우와 가수들이 대거 참석해 시선을 모았습니다.\n\n과한 장식 대신 간결한 실루엣의 롱코트와 톤온톤 니트, 버건디 포인트 백으로 절제된 고급스러움을 살린 스타일링이 가장 많이 눈에 띄었습니다."
+  },
+  {
+    id: "a6",
+    cat: "포토",
+    hero: false,
+    status: "published",
+    title: "[포토] 겨울 레드카펫 포토월 현장 하이라이트",
+    sub: "연말 시상식과 시사회를 빛낸 주요 순간",
+    author: "포토팀",
+    time: "2026-12-22 16:00",
+    img: "",
+    grad: "linear-gradient(160deg,#064e3b,#0f172a)",
+    body: "연말 주요 시상식과 영화 시사회 포토월에서 포착된 현장 분위기를 담았습니다. 관리자 페이지에서 실제 사진 파일(또는 이미지 주소)을 바로 등록할 수 있습니다."
+  }
+];
+
+const GRADS = [
+  "linear-gradient(135deg,#881337 0%,#be123c 45%,#1e1b4b 100%)",
+  "linear-gradient(135deg,#312e81 0%,#4f46e5 50%,#ec4899 100%)",
+  "linear-gradient(135deg,#0f172a 0%,#0369a1 55%,#0ea5e9 100%)",
+  "linear-gradient(135deg,#1f2937 0%,#7c2d12 52%,#ea580c 100%)",
+  "linear-gradient(135deg,#064e3b 0%,#059669 55%,#14b8a6 100%)",
+  "linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#c084fc 100%)"
+];
+
+const PREFIX = "starilbo_art_";
+const BM_PREFIX = "starilbo_bm_";
+
+function loadArticles() {
+  const found = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(PREFIX)) {
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.id) found.push(obj);
+      } catch (e) {}
+    }
+  }
+  const byId = new Map();
+  DEFAULT_ARTICLES.forEach(a => byId.set(a.id, a));
+  found.forEach(a => {
+    if (a.deleted) byId.delete(a.id);
+    else byId.set(a.id, a);
+  });
+  return Array.from(byId.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+}
+
+function saveArticleRecord(a) {
+  localStorage.setItem(PREFIX + a.id, JSON.stringify(a));
+}
+
+function deleteArticleRecord(id) {
+  localStorage.setItem(PREFIX + id, JSON.stringify({ id, deleted: true }));
+}
+
+function isSaved(id) { return localStorage.getItem(BM_PREFIX + id) === "1"; }
+function toggleSave(id) {
+  if (isSaved(id)) localStorage.removeItem(BM_PREFIX + id);
+  else localStorage.setItem(BM_PREFIX + id, "1");
+  updateBmCount();
+}
+function updateBmCount() {
+  const articles = loadArticles();
+  const c = articles.filter(a => a.status !== "draft" && isSaved(a.id)).length;
+  document.getElementById("bmCount").textContent = c;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function nowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function bgStyle(a) {
+  if (a.img) return `background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.55)),url('${a.img.replace(/'/g,"")}')`;
+  return `background:${a.grad || GRADS[0]}`;
+}
+
+let mode = "site"; // site | admin
+let currentCat = "전체";
+let onlyBookmarked = false;
+let searchTerm = "";
+let activeArticleId = null;
+let editingId = null;
+let editingImgData = "";
+let bodyFontSize = 16;
+
+function render() {
+  const isAdmin = mode === "admin";
+  document.getElementById("catNavWrap").style.display = isAdmin ? "none" : "block";
+  document.getElementById("tickerBar").style.display = isAdmin ? "none" : "block";
+  document.getElementById("searchBar").style.display = isAdmin ? "none" : "flex";
+  document.getElementById("adminToggleBtn").textContent = isAdmin ? "홈으로" : "관리자";
+  document.getElementById("adminToggleBtn").classList.toggle("primary", isAdmin);
+  document.getElementById("adminToggleBtn").classList.toggle("dark", !isAdmin);
+
+  if (isAdmin) renderAdmin();
+  else renderSite();
+  updateBmCount();
+}
+
+function renderSite() {
+  const box = document.getElementById("mainContent");
+  const all = loadArticles().filter(a => a.status !== "draft");
+  const list = all.filter(a => {
+    if (onlyBookmarked && !isSaved(a.id)) return false;
+    if (currentCat !== "전체" && a.cat !== currentCat) return false;
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      return (a.title + " " + a.sub + " " + a.cat + " " + (a.body || "")).toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    box.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:14px;">표시할 기사가 없습니다.</div>`;
+    return;
+  }
+
+  const showHero = (currentCat === "전체" && !onlyBookmarked && !searchTerm);
+  const hero = all.find(a => a.hero) || all[0];
+  const gridItems = showHero ? list.filter(a => a.id !== hero.id) : list;
+  const ranked = all.slice(0, 5);
+
+  let html = "";
+  if (showHero && hero) {
+    html += `
+      <div class="hero-grid">
+        <article class="hero-card" data-open="${esc(hero.id)}">
+          <div class="hero-bg" style="${bgStyle(hero)}"></div>
+          <div class="hero-scrim"></div>
+          <div class="hero-body">
+            <span class="cat-pill">TOP · ${esc(hero.cat)}</span>
+            <h1 class="hero-title">${esc(hero.title)}</h1>
+            <p class="hero-lead">${esc(hero.sub)}</p>
+            <div class="meta"><span>${esc(hero.author)}</span><span>·</span><span>${esc(hero.time)}</span></div>
+          </div>
+        </article>
+        <aside class="rank-box">
+          <div class="section-head">
+            <h2 class="section-title">실시간 최신 기사</h2>
+            <span class="section-sub">TOP ${ranked.length}</span>
+          </div>
+          ${ranked.map((r, idx) => `
+            <div class="rank-item" data-open="${esc(r.id)}">
+              <div class="rank-num ${idx > 2 ? "muted" : ""}">${idx + 1}</div>
+              <div>
+                <div class="rank-title">${esc(r.title)}</div>
+                <div class="rank-meta">${esc(r.cat)} · ${esc((r.time || "").slice(5, 16))}</div>
+              </div>
+            </div>
+          `).join("")}
+        </aside>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="block">
+      <div class="section-head">
+        <h2 class="section-title">${onlyBookmarked ? "저장한 기사" : (currentCat === "전체" ? "최신 연예 뉴스" : esc(currentCat))}</h2>
+        <span class="section-sub">${gridItems.length}건</span>
+      </div>
+      <div class="news-grid">
+        ${gridItems.map(a => `
+          <article class="news-card" data-open="${esc(a.id)}">
+            <div class="thumb" style="${bgStyle(a)}">
+              <span class="thumb-tag">${esc(a.cat)}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${esc(a.title)}</h3>
+              <p class="card-desc">${esc(a.sub)}</p>
+              <div class="card-foot">
+                <span>${esc(a.author)} · ${esc((a.time || "").slice(5, 16))}</span>
+                <button class="save-chip ${isSaved(a.id) ? "saved" : ""}" type="button" data-save="${esc(a.id)}">${isSaved(a.id) ? "저장됨" : "저장"}</button>
+              </div>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  box.innerHTML = html;
+  box.querySelectorAll("[data-open]").forEach(el => {
+    el.addEventListener("click", e => {
+      if (e.target.closest("[data-save]")) return;
+      openArticle(el.getAttribute("data-open"));
+    });
+  });
+  box.querySelectorAll("[data-save]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      toggleSave(btn.getAttribute("data-save"));
+      renderSite();
+      updateBmCount();
+    });
+  });
+}
+
+function renderAdmin() {
+  const all = loadArticles();
+  const pubCount = all.filter(a => a.status !== "draft").length;
+  const draftCount = all.filter(a => a.status === "draft").length;
+  const editing = editingId ? all.find(a => a.id === editingId) : null;
+  if (editing && !editingImgData) editingImgData = editing.img || "";
+
+  const box = document.getElementById("mainContent");
+  box.innerHTML = `
+    <div class="admin-panel">
+      <div class="panel-card">
+        <div class="section-head">
+          <h2 class="section-title">스타일보 관리자 데스크 (CMS)</h2>
+          <a class="btn primary" href="prompt:스타일보 사이트를 Cloudflare Pages 무료 호스팅과 DB로 실제 www.starilbo.com에 배포해 주세요">실제 배포 요청</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">${all.length}</div><div class="stat-label">전체 기사</div></div>
+          <div class="stat-box"><div class="stat-num">${pubCount}</div><div class="stat-label">발행됨</div></div>
+          <div class="stat-box"><div class="stat-num">${draftCount}</div><div class="stat-label">임시저장</div></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-head">
+          <h2 class="section-title">${editing ? "기사 수정" : "새 기사 작성"}</h2>
+          ${editing ? `<button class="btn" type="button" id="cancelEditBtn">취소</button>` : ""}
+        </div>
+        <form id="articleForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="fCat">카테고리</label>
+              <select class="select" id="fCat">
+                ${["핫이슈","방송·OTT","K-POP","영화","포토"].map(c => `<option value="${c}" ${(editing?.cat||"핫이슈")===c?"selected":""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="fStatus">상태</label>
+              <select class="select" id="fStatus">
+                <option value="published" ${(editing?.status||"published")==="published"?"selected":""}>발행</option>
+                <option value="draft" ${editing?.status==="draft"?"selected":""}>임시저장</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fTitle">제목 *</label>
+            <input class="input" id="fTitle" required placeholder="기사 제목을 입력하세요" value="${esc(editing?.title||"")}">
+          </div>
+          <div class="field">
+            <label for="fSub">부제목</label>
+            <input class="input" id="fSub" placeholder="한 줄 요약 / 부제목" value="${esc(editing?.sub||"")}">
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="fAuthor">기자명</label>
+              <input class="input" id="fAuthor" value="${esc(editing?.author||"김성준 기자")}">
+            </div>
+            <div class="field">
+              <label for="fHero" style="display:flex;align-items:center;gap:8px;margin-top:26px;cursor:pointer;">
+                <input type="checkbox" id="fHero" ${editing?.hero?"checked":""} style="width:18px;height:18px;">
+                <span>메인 TOP 대표기사로 고정</span>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fImgFile">대표 사진 첨부 (선택)</label>
+            <input class="input" id="fImgFile" type="file" accept="image/*">
+            ${editingImgData ? `<div style="margin-top:8px;display:flex;align-items:center;gap:10px;"><img src="${esc(editingImgData)}" style="width:96px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line);"><button class="btn" type="button" id="removeImgBtn">사진 제거</button></div>` : ""}
+          </div>
+          <div class="field">
+            <label for="fBody">본문 *</label>
+            <textarea class="textarea" id="fBody" required placeholder="문단은 빈 줄(엔터 2번)로 구분하세요.">${esc(editing?.body||"")}</textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn primary" type="submit" style="flex:1;min-height:46px;">${editing ? "수정 저장" : "기사 발행 / 저장"}</button>
+            <button class="btn" type="button" id="exportBtn">JSON 백업</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-head">
+          <h2 class="section-title">기사 목록 관리</h2>
+          <span class="section-sub">${all.length}건</span>
+        </div>
+        <div>
+          ${all.map(a => `
+            <div class="admin-list-item">
+              <div class="admin-item-info">
+                <div class="admin-item-title">${esc(a.title)}</div>
+                <div class="admin-item-meta">
+                  ${a.hero ? `<span class="pill-top">TOP</span>` : ""}
+                  <span class="${a.status==="draft"?"":"pill-ok"}">${a.status==="draft"?"임시저장":"발행됨"}</span>
+                  <span>${esc(a.cat)}</span>
+                  <span>${esc(a.author)}</span>
+                  <span>${esc((a.time||"").slice(5,16))}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn" type="button" data-edit="${esc(a.id)}">수정</button>
+                <button class="btn danger" type="button" data-del="${esc(a.id)}">삭제</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <strong style="color:var(--text);">실제 www.starilbo.com 무료 오픈 안내:</strong><br>
+        지금 이 화면은 무료 시안·미니앱용으로 기기가 자동 저장합니다. 실제 인터넷에 열 때는 <b>Cloudflare Pages(무료) + 무료 DB(Supabase/D1) + 관리자 로그인</b>을 붙여 서버비 0원으로 여러 기자가 동시에 쓰는 언론사로 바로 배포할 수 있어요.
+      </div>
+    </div>
+  `;
+
+  document.getElementById("fImgFile").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      editingImgData = String(reader.result || "");
+      showToast("사진이 준비됐어요. 저장하면 적용됩니다.");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const rmBtn = document.getElementById("removeImgBtn");
+  if (rmBtn) rmBtn.addEventListener("click", () => { editingImgData = ""; renderAdmin(); });
+
+  const cancelBtn = document.getElementById("cancelEditBtn");
+  if (cancelBtn) cancelBtn.addEventListener("click", () => { editingId = null; editingImgData = ""; renderAdmin(); });
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(loadArticles(), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "starilbo-articles-backup.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById("articleForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const isHero = document.getElementById("fHero").checked;
+    const id = editingId || ("u" + Date.now());
+    if (isHero) {
+      loadArticles().forEach(x => {
+        if (x.hero && x.id !== id) {
+          saveArticleRecord({ ...x, hero: false });
+        }
+      });
+    }
+    const existing = editingId ? all.find(x => x.id === editingId) : null;
+    const record = {
+      id,
+      cat: document.getElementById("fCat").value,
+      status: document.getElementById("fStatus").value,
+      title: document.getElementById("fTitle").value.trim(),
+      sub: document.getElementById("fSub").value.trim(),
+      author: document.getElementById("fAuthor").value.trim() || "김성준 기자",
+      time: nowStr(),
+      hero: isHero,
+      img: editingImgData || "",
+      grad: existing?.grad || GRADS[Math.floor(Math.random() * GRADS.length)],
+      body: document.getElementById("fBody").value.trim()
+    };
+    saveArticleRecord(record);
+    editingId = null;
+    editingImgData = "";
+    showToast(existing ? "기사가 수정됐어요!" : "새 기사가 저장됐어요!");
+    renderAdmin();
+  });
+
+  box.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      editingId = btn.getAttribute("data-edit");
+      const target = loadArticles().find(x => x.id === editingId);
+      editingImgData = target?.img || "";
+      renderAdmin();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  box.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-del");
+      if (btn.getAttribute("data-arm") !== "1") {
+        btn.setAttribute("data-arm", "1");
+        btn.textContent = "삭제확인";
+        setTimeout(() => { if (btn.isConnected) { btn.removeAttribute("data-arm"); btn.textContent = "삭제"; } }, 3000);
+        return;
+      }
+      deleteArticleRecord(id);
+      if (editingId === id) { editingId = null; editingImgData = ""; }
+      showToast("기사를 삭제했어요.");
+      renderAdmin();
+    });
+  });
+}
+
+function openArticle(id) {
+  const a = loadArticles().find(x => x.id === id);
+  if (!a) return;
+  activeArticleId = id;
+  document.getElementById("modalCat").textContent = a.cat;
+  document.getElementById("modalTitle").textContent = a.title;
+  document.getElementById("modalSub").textContent = a.sub || "";
+  document.getElementById("modalMeta").innerHTML = `<span>${esc(a.author)}</span><span>·</span><span>${esc(a.time)}</span><span>·</span><span>스타일보 STARILBO</span>`;
+  const hero = document.getElementById("modalHero");
+  hero.setAttribute("style", bgStyle(a));
+  hero.textContent = a.img ? "" : "스타일보 대표 이미지 영역 (관리자에서 사진 첨부 가능)";
+  const content = document.getElementById("modalContent");
+  content.style.fontSize = bodyFontSize + "px";
+  content.innerHTML = String(a.body || "").split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+  document.getElementById("modalSaveBtn").textContent = isSaved(id) ? "저장됨" : "저장";
+  document.getElementById("articleModal").classList.add("open");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+  document.getElementById("articleModal").classList.remove("open");
+});
+document.getElementById("modalSaveBtn").addEventListener("click", () => {
+  if (!activeArticleId) return;
+  toggleSave(activeArticleId);
+  document.getElementById("modalSaveBtn").textContent = isSaved(activeArticleId) ? "저장됨" : "저장";
+  if (mode === "site") renderSite();
+});
+document.getElementById("modalEditBtn").addEventListener("click", () => {
+  if (!activeArticleId) return;
+  const target = loadArticles().find(x => x.id === activeArticleId);
+  document.getElementById("articleModal").classList.remove("open");
+  editingId = activeArticleId;
+  editingImgData = target?.img || "";
+  mode = "admin";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("fontUpBtn").addEventListener("click", () => {
+  bodyFontSize = Math.min(22, bodyFontSize + 1);
+  document.getElementById("modalContent").style.fontSize = bodyFontSize + "px";
+});
+document.getElementById("fontDownBtn").addEventListener("click", () => {
+  bodyFontSize = Math.max(14, bodyFontSize - 1);
+  document.getElementById("modalContent").style.fontSize = bodyFontSize + "px";
+});
+document.getElementById("adminToggleBtn").addEventListener("click", () => {
+  mode = mode === "admin" ? "site" : "admin";
+  if (mode === "site") { editingId = null; editingImgData = ""; }
+  render();
+});
+document.getElementById("catNav").addEventListener("click", e => {
+  const btn = e.target.closest(".nav-btn");
+  if (!btn) return;
+  onlyBookmarked = false;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentCat = btn.getAttribute("data-cat");
+  renderSite();
+});
+document.getElementById("bmFilterBtn").addEventListener("click", () => {
+  if (mode === "admin") mode = "site";
+  onlyBookmarked = !onlyBookmarked;
+  render();
+});
+document.getElementById("homeBtn").addEventListener("click", () => {
+  mode = "site"; onlyBookmarked = false; searchTerm = ""; currentCat = "전체";
+  document.getElementById("searchInput").value = "";
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-cat") === "전체"));
+  render();
+});
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchTerm = e.target.value.trim();
+  renderSite();
+});
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  searchTerm = "";
+  document.getElementById("searchInput").value = "";
+  renderSite();
+});
+document.getElementById("tickerText").addEventListener("click", () => {
+  mode = "admin"; render();
+});
+
+render();
+</script>
+</body>
+</html>
