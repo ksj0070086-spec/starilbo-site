@@ -146,6 +146,10 @@
   .hero-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
   @media (min-width: 860px) {
     .hero-grid { grid-template-columns: 1.65fr 1fr; align-items: stretch; }
+    .hero-grid.with-shorts { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 900px) {
+    .hero-grid.with-shorts { grid-template-columns: minmax(0, 1.5fr) clamp(270px, 26vw, 300px) minmax(0, 1fr); }
   }
   .hero-card {
     position: relative; border-radius: 18px; overflow: hidden;
@@ -386,6 +390,58 @@
   }
   .short-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
   .short-channel { font-weight: 700; }
+
+  /* 메인 히어로 움직이는 쇼츠 카드 (최신 영상 자동재생) */
+  .hero-shorts {
+    justify-self: center; width: min(100%, 300px); display: flex;
+  }
+  .hero-shorts-frame {
+    position: relative; width: 100%; aspect-ratio: 9 / 16;
+    background: #0b0d12; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  }
+  .hero-shorts-frame iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    pointer-events: none;
+  }
+  .hero-shorts-overlay {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px; border: 0; cursor: pointer; text-align: left;
+    font-family: inherit; color: #fff;
+    background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 50%, rgba(0,0,0,.82) 100%);
+  }
+  .hero-shorts-top { display: flex; align-items: center; gap: 6px; }
+  .hero-shorts-live {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 900; letter-spacing: .04em;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .hero-shorts-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #fff;
+    animation: heroShortsPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes heroShortsPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .hero-shorts-dot { animation: none; } }
+  .hero-shorts-cat {
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; color: #fff;
+    background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35);
+  }
+  .hero-shorts-bottom { display: flex; flex-direction: column; gap: 8px; }
+  .hero-shorts-title {
+    font-size: 15px; font-weight: 800; line-height: 1.36;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .hero-shorts-cta {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 0 12px; border-radius: 10px;
+    background: rgba(255,255,255,.94); color: #111318;
+    font-size: 13px; font-weight: 800; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0,0,0,.28);
+  }
+  .hero-shorts-overlay:active .hero-shorts-cta { transform: scale(.97); }
 
   /* 쇼츠 재생 모달 */
   .short-modal {
@@ -792,8 +848,11 @@ function renderSite() {
 
   let html = "";
   if (showHero && hero) {
+    const heroShort = SHORTS[0] || null;
+    const heroShortSrc = heroShort ? heroShortEmbedUrl(heroShort) : "";
+    const heroShortCat = heroShort && heroShort.category === "스포츠" ? "스포츠" : "연예";
     html += `
-      <div class="hero-grid">
+      <div class="hero-grid${heroShort ? " with-shorts" : ""}">
         <article class="hero-card" data-open="${esc(hero.id)}">
           <div class="hero-bg" style="${bgStyle(hero)}"></div>
           <div class="hero-scrim"></div>
@@ -804,6 +863,22 @@ function renderSite() {
             <div class="meta"><span>${esc(hero.author)}</span><span>·</span><span>${esc(hero.time)}</span></div>
           </div>
         </article>
+        ${heroShort ? `
+        <aside class="hero-shorts" aria-label="최신 쇼츠 영상">
+          <div class="hero-shorts-frame">
+            <iframe id="heroShortFrame" src="${esc(heroShortSrc)}" data-src="${esc(heroShortSrc)}" title="${esc(heroShort.title)} 쇼츠 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <button class="hero-shorts-overlay" type="button" data-hero-short="0" aria-label="${esc(heroShort.title)} — 소리 켜고 크게 보기">
+              <span class="hero-shorts-top">
+                <span class="hero-shorts-live"><span class="hero-shorts-dot" aria-hidden="true"></span>LIVE SHORTS</span>
+                <span class="hero-shorts-cat">${heroShortCat}</span>
+              </span>
+              <span class="hero-shorts-bottom">
+                <span class="hero-shorts-title">${esc(heroShort.title)}</span>
+                <span class="hero-shorts-cta">🔊 소리 켜고 크게 보기</span>
+              </span>
+            </button>
+          </div>
+        </aside>` : ""}
         <aside class="rank-box">
           <div class="section-head">
             <h2 class="section-title">실시간 최신 기사</h2>
@@ -862,6 +937,12 @@ function renderSite() {
       toggleSave(btn.getAttribute("data-save"));
       renderSite();
       updateBmCount();
+    });
+  });
+  box.querySelectorAll("[data-hero-short]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      openShort(Number(el.getAttribute("data-hero-short")));
     });
   });
 }
@@ -1152,6 +1233,15 @@ document.getElementById("tickerText").addEventListener("click", () => {
 // ---- 연예·스포츠 쇼츠 (유튜브 뉴스패치 @starilbo, videos.json에서 로드) ----
 let SHORTS = [];
 
+// 메인 히어로 쇼츠: 음소거·반복 자동재생용 임베드 URL (유튜브 숏츠 전용 파라미터)
+function heroShortEmbedUrl(v) {
+  const base = String(v.embedUrl || ("https://www.youtube-nocookie.com/embed/" + v.id))
+    .replace(/^https:\/\/www\.youtube\.com\/embed\//, "https://www.youtube-nocookie.com/embed/")
+    .replace(/\?.*$/, "");
+  return base + "?autoplay=1&mute=1&loop=1&playlist=" + encodeURIComponent(v.id) +
+    "&playsinline=1&controls=0&modestbranding=1&rel=0";
+}
+
 function formatShortDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -1202,6 +1292,8 @@ async function loadShorts() {
     SHORTS = []; // videos.json이 없거나 로컬(file://)에서 못 불러와도 페이지는 그대로 동작
   }
   renderShorts();
+  // 히어로 영역에도 최신 쇼츠 카드를 붙이기 위해 사이트 화면을 다시 그림
+  if (mode === "site") renderSite();
 }
 
 function openShort(idx) {
@@ -1214,6 +1306,9 @@ function openShort(idx) {
   document.getElementById("shortModalTitle").textContent = v.title || "";
   document.getElementById("shortModalSummary").textContent = v.summary || "";
   document.getElementById("shortModalLink").href = v.url || ("https://www.youtube.com/shorts/" + v.id);
+  // 모달이 열리면 뒤쪽 히어로 쇼츠는 잠시 멈춰 소리·영상이 겹치지 않게 함
+  const heroFrame = document.getElementById("heroShortFrame");
+  if (heroFrame) heroFrame.src = "about:blank";
   document.getElementById("shortFrame").src = v.embedUrl + "?autoplay=1&rel=0";
   const modal = document.getElementById("shortModal");
   modal.classList.add("open");
@@ -1227,6 +1322,9 @@ function closeShort() {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   document.getElementById("shortFrame").src = ""; // 닫으면 소리 즉시 정지
+  // 닫으면 히어로 쇼츠 자동재생을 다시 시작
+  const heroFrame = document.getElementById("heroShortFrame");
+  if (heroFrame && heroFrame.getAttribute("data-src")) heroFrame.src = heroFrame.getAttribute("data-src");
   document.body.style.overflow = "";
 }
 
