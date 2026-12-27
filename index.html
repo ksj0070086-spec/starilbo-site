@@ -143,13 +143,16 @@
   .input, .select { min-height: 44px; }
   .textarea { min-height: 180px; resize: vertical; line-height: 1.7; }
 
+  /* 히어로 순서(모바일·데스크톱 공통): 움직이는 쇼츠 → 대표 기사 → 실시간 최신 기사 */
   .hero-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .hero-grid > .hero-shorts { order: -1; }
   @media (min-width: 860px) {
     .hero-grid { grid-template-columns: 1.65fr 1fr; align-items: stretch; }
     .hero-grid.with-shorts { grid-template-columns: 1fr; }
   }
   @media (min-width: 900px) {
-    .hero-grid.with-shorts { grid-template-columns: minmax(0, 1.5fr) clamp(270px, 26vw, 300px) minmax(0, 1fr); }
+    /* 데스크톱: 왼쪽 1번 = 움직이는 쇼츠, 가운데 = 대표 기사, 오른쪽 = 실시간 최신 기사 */
+    .hero-grid.with-shorts { grid-template-columns: clamp(270px, 26vw, 300px) minmax(0, 1.5fr) minmax(0, 1fr); }
   }
   .hero-card {
     position: relative; border-radius: 18px; overflow: hidden;
@@ -512,17 +515,6 @@
   </div>
 
   <section id="mainContent"></section>
-
-  <section class="shorts-section" id="shortsSection" aria-labelledby="shortsTitle" style="display:none;">
-    <div class="shorts-head">
-      <div>
-        <h2 class="shorts-title" id="shortsTitle"><span class="shorts-live-dot" aria-hidden="true"></span>연예·스포츠 쇼츠</h2>
-        <div class="shorts-sub">뉴스패치 유튜브 숏츠 · 한국어 영상만 <span id="shortsCount"></span></div>
-      </div>
-      <a class="shorts-link" href="https://www.youtube.com/@starilbo/shorts" target="_blank" rel="noopener noreferrer">유튜브 채널 ↗</a>
-    </div>
-    <div class="shorts-rail" id="shortsRail"></div>
-  </section>
 </main>
 
 <footer>
@@ -815,8 +807,6 @@ function render() {
   document.getElementById("adminToggleBtn").textContent = isAdmin ? "홈으로" : "관리자";
   document.getElementById("adminToggleBtn").classList.toggle("primary", isAdmin);
   document.getElementById("adminToggleBtn").classList.toggle("dark", !isAdmin);
-  const shortsSec = document.getElementById("shortsSection");
-  if (shortsSec) shortsSec.style.display = (isAdmin || !SHORTS.length) ? "none" : "";
 
   if (isAdmin) renderAdmin();
   else renderSite();
@@ -837,7 +827,8 @@ function renderSite() {
   });
 
   if (!list.length) {
-    box.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:14px;">표시할 기사가 없습니다.</div>`;
+    box.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:14px;">표시할 기사가 없습니다.</div>` + shortsSectionHTML();
+    bindShortsRail(box);
     return;
   }
 
@@ -853,16 +844,6 @@ function renderSite() {
     const heroShortCat = heroShort && heroShort.category === "스포츠" ? "스포츠" : "연예";
     html += `
       <div class="hero-grid${heroShort ? " with-shorts" : ""}">
-        <article class="hero-card" data-open="${esc(hero.id)}">
-          <div class="hero-bg" style="${bgStyle(hero)}"></div>
-          <div class="hero-scrim"></div>
-          <div class="hero-body">
-            <span class="cat-pill">TOP · ${esc(hero.cat)}</span>
-            <h1 class="hero-title">${esc(hero.title)}</h1>
-            <p class="hero-lead">${esc(hero.sub)}</p>
-            <div class="meta"><span>${esc(hero.author)}</span><span>·</span><span>${esc(hero.time)}</span></div>
-          </div>
-        </article>
         ${heroShort ? `
         <aside class="hero-shorts" aria-label="최신 쇼츠 영상">
           <div class="hero-shorts-frame">
@@ -879,6 +860,16 @@ function renderSite() {
             </button>
           </div>
         </aside>` : ""}
+        <article class="hero-card" data-open="${esc(hero.id)}">
+          <div class="hero-bg" style="${bgStyle(hero)}"></div>
+          <div class="hero-scrim"></div>
+          <div class="hero-body">
+            <span class="cat-pill">TOP · ${esc(hero.cat)}</span>
+            <h1 class="hero-title">${esc(hero.title)}</h1>
+            <p class="hero-lead">${esc(hero.sub)}</p>
+            <div class="meta"><span>${esc(hero.author)}</span><span>·</span><span>${esc(hero.time)}</span></div>
+          </div>
+        </article>
         <aside class="rank-box">
           <div class="section-head">
             <h2 class="section-title">실시간 최신 기사</h2>
@@ -897,6 +888,9 @@ function renderSite() {
       </div>
     `;
   }
+
+  // 히어로 바로 아래, '최신 연예 뉴스'보다 위에 쇼츠 섹션을 배치
+  html += shortsSectionHTML();
 
   html += `
     <div class="block">
@@ -945,6 +939,7 @@ function renderSite() {
       openShort(Number(el.getAttribute("data-hero-short")));
     });
   });
+  bindShortsRail(box);
 }
 
 function renderAdmin() {
@@ -1250,15 +1245,10 @@ function formatShortDate(iso) {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 
-function renderShorts() {
-  const section = document.getElementById("shortsSection");
-  const rail = document.getElementById("shortsRail");
-  if (!section || !rail) return;
-  if (!SHORTS.length || mode === "admin") { section.style.display = "none"; return; }
-  section.style.display = "";
-  const countEl = document.getElementById("shortsCount");
-  if (countEl) countEl.textContent = SHORTS.length + "개";
-  rail.innerHTML = SHORTS.map((v, i) => {
+// 연예·스포츠 쇼츠 섹션 마크업 (히어로 바로 아래·최신 연예 뉴스 위에 렌더링)
+function shortsSectionHTML() {
+  if (mode !== "site" || !SHORTS.length) return "";
+  const cards = SHORTS.map((v, i) => {
     const cat = v.category === "스포츠" ? "스포츠" : "연예";
     const catClass = cat === "스포츠" ? "sports" : "ent";
     return `
@@ -1276,7 +1266,22 @@ function renderShorts() {
       </button>
     `;
   }).join("");
-  rail.querySelectorAll("[data-short-idx]").forEach(el => {
+  return `
+  <section class="shorts-section" id="shortsSection" aria-labelledby="shortsTitle">
+    <div class="shorts-head">
+      <div>
+        <h2 class="shorts-title" id="shortsTitle"><span class="shorts-live-dot" aria-hidden="true"></span>연예·스포츠 쇼츠</h2>
+        <div class="shorts-sub">뉴스패치 유튜브 숏츠 · 한국어 영상만 <span id="shortsCount">${SHORTS.length}개</span></div>
+      </div>
+      <a class="shorts-link" href="https://www.youtube.com/@starilbo/shorts" target="_blank" rel="noopener noreferrer">유튜브 채널 ↗</a>
+    </div>
+    <div class="shorts-rail" id="shortsRail">${cards}</div>
+  </section>`;
+}
+
+function bindShortsRail(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-short-idx]").forEach(el => {
     el.addEventListener("click", () => openShort(Number(el.getAttribute("data-short-idx"))));
   });
 }
@@ -1291,9 +1296,9 @@ async function loadShorts() {
   } catch (err) {
     SHORTS = []; // videos.json이 없거나 로컬(file://)에서 못 불러와도 페이지는 그대로 동작
   }
-  renderShorts();
-  // 히어로 영역에도 최신 쇼츠 카드를 붙이기 위해 사이트 화면을 다시 그림
+  // 히어로 쇼츠 카드와 쇼츠 섹션을 그리기 위해 사이트 화면을 다시 그림
   if (mode === "site") renderSite();
+  else render();
 }
 
 function openShort(idx) {
