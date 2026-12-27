@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.starilbo.com/sitemap.xml
+
+Sitemap: http://www.starilbo.com/sitemap.xml
